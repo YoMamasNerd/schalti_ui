@@ -1,23 +1,41 @@
-# Schalti UI 🎨
+# Schalti UI v2.0
 
-Zentrales Design-System und Komponenten-Paket für alle Schalti-Apps (`schalti_theorie`, `schalti_termine`, `schalti_sumup`, `schalti_stundenzettel`).
+Modernes, framework-agnostisches Design-System für alle Fahrschule-Schaltwerk-Apps (Django & Go) — **Zero Shadow DOM**, **OKLCH + `light-dark()`**, **native Web-APIs** (`<dialog>`, Popover API, `<details>`, View Transitions), **self-hosted Variable Fonts & Lucide SVG-Sprite** und **HTMX**.
 
-Basierend auf **Shoelace Web Components**, **HTMX** und den Markenfarben von [fahrschule-schaltwerk.de](https://www.fahrschule-schaltwerk.de/).
+Consumer-Apps benötigen **keinen eigenen Node.js- oder Frontend-Build-Step**.
 
-Alle vier Consumer-Repos sind auf `requirements.txt`-Ebene per Commit-Hash gepinnt und tracken diesen Branch automatisch per Renovate (`git-refs`-Datasource) - ein neuer Commit hier löst dort jeweils einen PR mit aktualisiertem Hash aus.
+Für den Umstieg von v1.x (Shoelace) siehe **[MIGRATION.md](./MIGRATION.md)**.
 
 ---
 
-## 🚀 Installation & Einbindung
+## Features & Architektur
 
-### 1. In `requirements.txt` oder via pip:
+- **Kein Shoelace mehr:** ~93 % kleineres Paket, kein Shadow-DOM-Styling-Kampf.
+- **Moderne Farbsprache:** Neutrale Zinc/Slate-Skala in OKLCH + `light-dark()`, Schaltwerk-Blau (`#2b5883`) und Schaltwerk-Rot (`#c72e2e`) als gezielte Marken-Akzente.
+- **Self-hosted Typografie (DSGVO-konform):** `Inter Variable` (latin + latin-ext) & `JetBrains Mono Variable` mit `tabular-nums` für Beträge, KPIs und Tabellen.
+- **Lucide SVG-Sprite:** 144 kuratierte Icons in einer Datei (`lucide-sprite.svg`, 28,8 KB) + Django-Tag `{% icon "name" %}` inkl. Alias-Mapping für Bootstrap-/Shoelace-Namen.
+- **App-Shells:**
+  - **Sidebar-Layout** (`.schalti-shell--sidebar`): Desktop klappbare Sidebar/Icon-Rail + mobiles `<dialog>`-Drawer.
+  - **Topbar-only-Layout** (`.schalti-shell--topbar`): kompakt für öffentliche Formulare und schlichte Tools.
+- **Native Interaktivität (`schalti.js`, 9,4 KB minified / 3,9 KB gzip, Zero Dependencies):**
+  - Theme-Manager (`system` / `light` / `dark`) ohne FOUC, Cross-Tab-Sync.
+  - `<dialog>`-Helpers + Top-Layer-Exit-Fallback + `closedby="any"`-Fallback.
+  - Popover-Dropdowns mit CSS Anchor Positioning + JS-Positions-Fallback.
+  - **`Cmd/Ctrl+K` Command-Palette** & Registry-App-Switcher (live filterbar, Tastatur-navigierbar).
+  - XSS-sicheres Toast-System (`schaltiToast` ohne `innerHTML`) + `#schalti-flash-container` für HTMX-OOB-Messages.
+  - CSRF-Wrapper `schaltiFetch()`, Tabs mit Pfeiltasten, HTMX-Bridge (`data-close-on-success`).
+- **Bootstrap-Compat:** Optionales, schlankes `compat-bootstrap.css` in `@layer compat` auf v2-Tokens abgebildet.
+
+---
+
+## Installation (Django)
+
 ```bash
+pip install "git+https://github.com/YoMamasNerd/schalti_ui.git@v2.0.0"
+# oder lokal:
 pip install -e /home/jonas/Workspace/schalti_ui
-# oder bei Git-Deployment:
-# git+https://github.com/YoMamasNerd/schalti_ui.git
 ```
 
-### 2. In `settings.py`:
 ```python
 INSTALLED_APPS = [
     ...,
@@ -26,10 +44,9 @@ INSTALLED_APPS = [
 
 TEMPLATES = [
     {
-        # ...
         "OPTIONS": {
             "context_processors": [
-                # ...
+                ...,
                 "schalti_ui.context_processors.apps_registry",
             ],
         },
@@ -37,65 +54,71 @@ TEMPLATES = [
 ]
 ```
 
-### 3. In Templates:
+### Optionale Settings
+
+| Setting | Default | Zweck |
+| :--- | :--- | :--- |
+| `SCHALTI_APPS_REGISTRY_URL` | `""` | JSON-Registry-URL für den App-Switcher in der `Cmd/Ctrl+K` Command-Palette |
+| `SCHALTI_ADMIN_URL` | `"/admin/"` | Ziel des „Django Admin“-Eintrags im User-Menü |
+| `SCHALTI_LOGOUT_URL` | `"/accounts/logout/"` | Ziel des „Abmelden“-Eintrags im User-Menü |
+| `SCHALTI_SITE_NAME` | `SITE_NAME` | App-Name für Titel, Brand und Footer |
+| `SCHALTI_SHOW_THEME_TOGGLE` | `True` | Zeigt den Theme-Toggle-Button in der Topbar an |
+
+### Verwendung in Django-Templates
+
 ```html
 {% extends "schalti_ui/base.html" %}
 {% load schalti_tags %}
 
-{% block app_title %}Theoriekurs-Manager{% endblock %}
-
 {% block content %}
-  <sl-card>
-    <div slot="header">
-      <strong>Kurs-Übersicht</strong>
-      {% status_pill "offen" %}
+  {% stat_card label="Umsatz" value="18.420,50 €" icon_name="euro" tone="primary" delta="+12,4 %" %}
+
+  <div class="card">
+    <div class="card-header">
+      <h2 class="card-title">Kurs-Übersicht</h2>
+      {% status_pill "offen" label="Offen" %}
     </div>
-    <p>Inhalt im Schaltwerk-Design!</p>
-  </sl-card>
+    <div class="card-body">
+      <button type="button" class="btn btn-primary" data-dialog-open="kurs-dialog">
+        {% icon "plus" size=15 %} Neuer Kurs
+      </button>
+    </div>
+  </div>
 {% endblock %}
 ```
 
----
+### Verwendung in Go (`html/template`)
 
-## ⚙️ Optionale Settings
-
-| Setting | Default | Zweck |
-| --- | --- | --- |
-| `SCHALTI_APPS_REGISTRY_URL` | `""` (leer) | JSON-Registry für den App-Switcher; ohne Wert wird der Switcher nicht gerendert |
-| `SCHALTI_ADMIN_URL` | `"/admin/"` | Ziel des „Django Admin"-Eintrags im User-Menü |
-| `SCHALTI_LOGOUT_URL` | `"/accounts/logout/"` | Ziel des „Abmelden"-Eintrags im User-Menü |
-| `SCHALTI_SITE_NAME` | `SITE_NAME` | App-Name für Titel, Header und Footer |
+Die Dateien unter `schalti_ui/static/schalti_ui/` (`css/`, `fonts/`, `icons/`, `htmx/`, `js/`) sind framework-agnostisch und direkt per `embed.FS` einbindbar. Komplettes Beispiel siehe **[MIGRATION.md](./MIGRATION.md#6-einbindung-in-go-schalti_stundenzettel_go)**.
 
 ---
 
-## 🧪 Tests & Lint
+## Living Styleguide (Showcase)
 
 ```bash
-pip install -e ".[dev]"
+uv run --with django python docs/showcase/showcase_server.py --port 8765
+```
+
+Enthält 4 Ansichten:
+- `/` — Dashboard (Sidebar-Layout, KPIs, Alerts, Tabelle, Kurse, Dialog)
+- `/komponenten/` — Kitchen Sink aller Komponenten & Lucide-Icons
+- `/tabelle/` — Datentabelle mit Suche, Filter-Pills, Zeilen-Popovers & Pagination
+- `/anmeldung/` — Topbar-only-Layout für öffentliche Formulare
+
+---
+
+## Entwicklung, Builds & Tests
+
+```bash
+# Assets neu generieren (CSS/JS ohne Node-Pflicht; esbuild wird optional für JS-Minifying genutzt)
+python3 scripts/build_css.py
+python3 scripts/build_js.py
+# Icons neu bauen (benötigt lucide-static Icons-Verzeichnis):
+python3 scripts/build_icons.py /pfad/zu/lucide-static/icons
+
+# Tests & Lint
 pytest -v
 ruff check .
 ```
 
-CI läuft auf jedem Push und Pull Request (`.github/workflows/ci.yml`, Python 3.11–3.13).
-
----
-
-## 💡 Hinweise für Consumer-Apps
-
-- **Browser-Support:** `schalti.css` nutzt `light-dark()` und `color-mix()`
-  (Chrome/Edge ≥ 123, Firefox ≥ 120, Safari ≥ 17.5). Dark Mode folgt weiterhin
-  der Systemeinstellung; `data-theme="dark"`/`"light"` auf `<html>` erzwingt
-  das Theme wie gehabt, das Theme-Skript in `base.html` synchronisiert
-  `.sl-theme-dark` unverändert mit.
-- **htmx & Schalti-Script laden mit `defer`:** Wer in Templates inline
-  `htmx.config.*` setzt, muss das in einen `DOMContentLoaded`-Listener
-  verpacken. Für `hx-*`-Attribute im Markup ändert sich nichts.
-- **Cache-Busting:** Statt manueller `?v=`-Parameter lässt sich in der
-  jeweiligen Consumer-App Djangos `ManifestStaticFilesStorage` aktivieren:
-```python
-STORAGES = {
-    "default": {"BACKEND": "django.core.files.storage.FileSystemStorage"},
-    "staticfiles": {"BACKEND": "django.contrib.staticfiles.storage.ManifestStaticFilesStorage"},
-}
-```
-  Dann greifen gehashte Dateinamen und die `?v=`-Suffixe können entfallen.
+**Browser-Support:** Chrome/Edge ≥ 123, Firefox ≥ 125 (Popovers/light-dark; `closedby`/Anchor-Positioning/Top-Layer-Exit mit sauberem JS-Fallback), Safari ≥ 17.5.

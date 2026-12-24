@@ -1,140 +1,136 @@
-{% load static %}
-<!DOCTYPE html>
-<html lang="de"{% if theme_attr %} data-theme="{{ theme_attr }}"{% endif %}>
+{% load static schalti_tags %}
+{% firstof SCHALTI_SITE_NAME SITE_NAME site_name "Fahrschule Schaltwerk" as resolved_site_name %}<!DOCTYPE html>
+<html lang="de"{% if theme_attr %} data-theme="{{ theme_attr }}"{% endif %} data-icon-sprite="{% static 'schalti_ui/icons/lucide-sprite.svg' %}">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>{% block title %}{% firstof SCHALTI_SITE_NAME SITE_NAME site_name "Fahrschule Schaltwerk" %}{% endblock %}</title>
-
-  <!-- Shoelace Basis-Styles (hell + dunkel - dark.css zielt auf .sl-theme-dark
-       und ist ohne diese Klasse inert, siehe Theme-Script unten) -->
-  <link rel="stylesheet" href="{% static 'schalti_ui/shoelace/themes/light.css' %}">
-  <link rel="stylesheet" href="{% static 'schalti_ui/shoelace/themes/dark.css' %}">
-  <!-- Schalti Theme Tokens & Layout -->
-  <link rel="stylesheet" href="{% static 'schalti_ui/css/schalti.css' %}?v=20261009-1">
-
-  <!-- Shoelace-Komponenten (Buttons, Dropdowns, Selects, ...) reagieren auf die
-       Klasse .sl-theme-dark auf <html>, nicht auf unser eigenes data-theme
-       Attribut. Dieses Skript haelt beides synchron: explizites data-theme
-       gewinnt, sonst folgt es live der Systemeinstellung. Laeuft synchron im
-       <head>, um einen Farb-Flackerer beim Laden zu vermeiden. -->
+  <meta name="color-scheme" content="{{ theme_attr|default:'light dark' }}">
   <script>
     (function () {
-      var explicit = document.documentElement.getAttribute("data-theme");
-      var systemQuery = window.matchMedia("(prefers-color-scheme: dark)");
-
-      function applyDark(isDark) {
-        document.documentElement.classList.toggle("sl-theme-dark", isDark);
-      }
-      window.schaltiApplyShoelaceTheme = applyDark;
-
-      if (explicit === "dark") {
-        applyDark(true);
-      } else if (explicit === "light") {
-        applyDark(false);
-      } else {
-        applyDark(systemQuery.matches);
-        systemQuery.addEventListener("change", function (e) {
-          if (!document.documentElement.getAttribute("data-theme")) {
-            applyDark(e.matches);
+      try {
+        var r = document.documentElement;
+        var srv = r.getAttribute("data-theme");
+        if (!srv) {
+          var s = localStorage.getItem("color-scheme");
+          if (s === "light" || s === "dark") {
+            document.querySelector('meta[name="color-scheme"]').content = s;
+            r.setAttribute("data-theme", s);
+            r.setAttribute("data-theme-state", s);
+          } else {
+            r.setAttribute("data-theme-state", "system");
           }
-        });
-      }
+        } else {
+          r.setAttribute("data-theme-state", srv);
+        }
+        if (localStorage.getItem("schalti-sidebar-collapsed") === "true") {
+          r.setAttribute("data-sidebar-collapsed", "true");
+        }
+      } catch (e) {}
     })();
   </script>
+  <title>{% block title %}{{ resolved_site_name }}{% endblock %}</title>
 
-  <!-- Shoelace Web Components JS (ESM Bundle mit direkter Registrierung & Autoloader) -->
-  <script type="module" src="{% static 'schalti_ui/js/shoelace-bundle.js' %}" data-shoelace="{% static 'schalti_ui/shoelace' %}"></script>
-
-  <!-- HTMX & Schalti Bridge (defer: blockieren den First Paint nicht,
-       Ausführungsreihenfolge bleibt erhalten) -->
+  <link rel="stylesheet" href="{% static 'schalti_ui/css/schalti.css' %}?v=2.0.0">
   <script defer src="{% static 'schalti_ui/htmx/htmx.min.js' %}"></script>
-  <script defer src="{% static 'schalti_ui/js/schalti.js' %}?v=20260926-1"></script>
+  <script defer src="{% static 'schalti_ui/js/schalti.js' %}?v=2.0.0"></script>
 
   {% block extra_head %}{% endblock %}
 </head>
 <body class="{% block body_class %}{% endblock %}">
+  <a href="#main-content" class="skip-link">Zum Inhalt springen</a>
 
-  <!-- Kopfzeile / Navigation -->
-  <header class="schalti-header">
-    <div class="schalti-nav-container">
-      <a href="{% block brand_url %}/{% endblock %}" class="schalti-brand">
-        {% block brand_content %}
-        <!-- Rotes Akzent-Icon -->
-        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="var(--schalti-rot)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
-          <circle cx="12" cy="12" r="10"></circle>
-          <path d="M12 6v6l4 2"></path>
-        </svg>
-        <span>{% block app_title %}{% firstof SCHALTI_SITE_NAME SITE_NAME site_name "Fahrschule Schaltwerk" %}{% endblock %}</span>
-        {% endblock %}
-      </a>
+  <div class="schalti-shell {% block shell_class %}schalti-shell--topbar{% endblock %}">
+    <div class="schalti-shell-body">
 
-      {% block app_switcher %}
-        {% include "schalti_ui/app_switcher.html" %}
-      {% endblock %}
+      {% block sidebar %}{% endblock %}
 
-      <!-- User-Bereich (Theme-Toggle, User-Pill): rechts, immer sichtbar. -->
-      <ul class="schalti-nav-links schalti-nav-user">
-        {% block user_menu %}
-        {% if user.is_authenticated %}
-          <li>
-            <sl-dropdown hoist>
-              <sl-button slot="trigger" size="small" caret pill>
-                <sl-icon slot="prefix" name="person-circle"></sl-icon>
-                {{ user.first_name|default:user.username }}
-              </sl-button>
-              <sl-menu>
-                {% if user.is_staff %}
-                  <sl-menu-item value="admin" href="{{ SCHALTI_ADMIN_URL|default:'/admin/' }}">Django Admin</sl-menu-item>
+      <div class="schalti-main-column">
+        <header class="schalti-header">
+          <div class="schalti-nav-container">
+            <div class="schalti-topbar-left">
+              {% block topbar_leading %}{% endblock %}
+              {% block topbar_brand %}
+                <a href="{% block brand_url %}/{% endblock %}" class="schalti-brand">
+                  {% block brand_content %}
+                    <span class="schalti-brand-mark" aria-hidden="true">{% icon "gauge" size=15 %}</span>
+                    <span class="schalti-brand-text">{% block app_title %}{{ resolved_site_name }}{% endblock %}</span>
+                  {% endblock %}
+                </a>
+              {% endblock %}
+              {% block topbar_breadcrumbs %}{% endblock %}
+            </div>
+
+            <div class="schalti-topbar-right">
+              {% block app_switcher %}
+                {% include "schalti_ui/app_switcher.html" %}
+              {% endblock %}
+
+              {% block theme_toggle %}
+                {% if SCHALTI_SHOW_THEME_TOGGLE|default:True %}
+                  {% include "schalti_ui/components/theme_toggle.html" %}
                 {% endif %}
-                <sl-menu-item value="logout" href="{{ SCHALTI_LOGOUT_URL|default:'/accounts/logout/' }}">Abmelden</sl-menu-item>
-              </sl-menu>
-            </sl-dropdown>
-          </li>
-        {% endif %}
-        {% endblock %}
-      </ul>
+              {% endblock %}
 
+              <ul class="schalti-nav-user">
+                {% block user_menu %}
+                  {% if user.is_authenticated %}
+                    <li>
+                      <button type="button" class="user-trigger" popovertarget="schalti-user-menu">
+                        <span class="user-avatar" aria-hidden="true">{{ user.first_name|default:user.username|slice:":1" }}</span>
+                        <span class="user-trigger-name">{{ user.first_name|default:user.username }}</span>
+                        {% icon "chevron-down" size=14 css_class="text-muted" %}
+                      </button>
+                      <div id="schalti-user-menu" class="dropdown-menu dropdown-menu--end" popover="auto">
+                        <div class="dropdown-label">{{ user.get_full_name|default:user.username }}</div>
+                        <div class="dropdown-separator"></div>
+                        {% if user.is_staff %}
+                          <a class="dropdown-item" href="{{ SCHALTI_ADMIN_URL|default:'/admin/' }}">
+                            {% icon "settings" size=15 %}
+                            <span>Django Admin</span>
+                          </a>
+                        {% endif %}
+                        <a class="dropdown-item dropdown-item-danger" href="{{ SCHALTI_LOGOUT_URL|default:'/accounts/logout/' }}">
+                          {% icon "log-out" size=15 %}
+                          <span>Abmelden</span>
+                        </a>
+                      </div>
+                    </li>
+                  {% endif %}
+                {% endblock %}
+              </ul>
+            </div>
+          </div>
+        </header>
+
+        {% block subnav %}{% endblock %}
+
+        <main id="main-content" class="schalti-main {% block main_class %}{% endblock %}">
+          {% block content %}{% endblock %}
+        </main>
+
+        <footer class="schalti-footer">
+          {% block footer %}
+            <span>{{ resolved_site_name }}</span>
+          {% endblock %}
+        </footer>
+      </div>
     </div>
-  </header>
+  </div>
 
-  {% block subnav %}{% endblock %}
-
-  <!-- Flash-Messages -->
-  {% if messages %}
-    <div class="schalti-flash-container">
+  <!-- Fester Flash-/Toast-Container für Django Messages & HTMX OOB-Swaps -->
+  <div id="schalti-flash-container" class="schalti-flash-container" aria-live="polite">
+    {% if messages %}
       {% for message in messages %}
-        <sl-alert variant="{% if message.tags == 'error' %}danger{% elif message.tags == 'success' %}success{% elif message.tags == 'warning' %}warning{% else %}primary{% endif %}" open closable duration="5000">
-          <sl-icon slot="icon" name="{% if message.tags == 'error' %}exclamation-octagon{% elif message.tags == 'success' %}check2-circle{% elif message.tags == 'warning' %}exclamation-triangle{% else %}info-circle{% endif %}"></sl-icon>
-          {{ message }}
-        </sl-alert>
+        <div class="alert {% if message.tags == 'error' %}danger{% elif message.tags == 'success' %}success{% elif message.tags == 'warning' %}warning{% else %}info{% endif %} schalti-toast" role="{% if message.tags == 'error' %}alert{% else %}status{% endif %}">
+          {% if message.tags == 'error' %}{% icon "octagon-alert" size=18 %}{% elif message.tags == 'success' %}{% icon "circle-check" size=18 %}{% elif message.tags == 'warning' %}{% icon "alert-triangle" size=18 %}{% else %}{% icon "info" size=18 %}{% endif %}
+          <div class="alert-body">{{ message }}</div>
+          <button type="button" class="alert-close" aria-label="Schließen">{% icon "x" size=15 %}</button>
+        </div>
       {% endfor %}
-    </div>
-  {% endif %}
+    {% endif %}
+  </div>
 
-  <!-- Hauptinhalt -->
-  <main class="schalti-main">
-    {% block content %}{% endblock %}
-  </main>
-
-  <footer class="schalti-footer">
-    {% block footer %}
-      <span>{% firstof SCHALTI_SITE_NAME SITE_NAME site_name "Fahrschule Schaltwerk" %}</span>
-    {% endblock %}
-  </footer>
-
-  <script>
-    // Automatisches Navigieren bei Klick auf sl-menu-item mit href oder URL-Value
-    document.addEventListener('sl-select', function(event) {
-      const item = event.detail.item;
-      if (!item) return;
-      const targetUrl = item.getAttribute('href') || (item.value && (item.value.startsWith('/') || item.value.startsWith('http')) ? item.value : null);
-      if (targetUrl) {
-        window.location.href = targetUrl;
-      }
-    });
-  </script>
-
+  {% include "schalti_ui/components/command_palette.html" %}
   {% block modals %}{% endblock %}
   {% block extra_scripts %}{% endblock %}
 </body>

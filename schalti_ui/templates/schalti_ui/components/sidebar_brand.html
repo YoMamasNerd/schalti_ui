@@ -1,0 +1,12 @@
+{% load schalti_tags %}
+<div class="schalti-sidebar-header">
+  <a href="{{ brand_url|default:'/' }}" class="schalti-brand">
+    <span class="schalti-brand-mark" aria-hidden="true">{% icon brand_icon|default:"gauge" size=15 %}</span>
+    <span class="schalti-brand-text">{{ brand_name|default:"Schaltwerk" }}</span>
+  </a>
+  {% if is_drawer %}
+    <button type="button" class="btn btn-ghost btn-icon btn-sm" data-dialog-close aria-label="Menü schließen">
+      {% icon "x" size=16 %}
+    </button>
+  {% endif %}
+</div>

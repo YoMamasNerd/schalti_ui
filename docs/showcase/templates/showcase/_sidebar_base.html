@@ -1,0 +1,88 @@
+{% extends "schalti_ui/base.html" %}
+{% load schalti_tags %}
+
+{% block shell_class %}schalti-shell--sidebar{% endblock %}
+{% block topbar_brand %}{% endblock %}
+
+{% block topbar_leading %}
+  <button type="button" class="btn btn-ghost btn-icon btn-sm schalti-drawer-trigger" data-dialog-open="schalti-mobile-drawer" aria-label="Menü öffnen">
+    {% icon "menu" size=18 %}
+  </button>
+{% endblock %}
+
+{% block topbar_breadcrumbs %}
+  <nav aria-label="Breadcrumb">
+    <ol class="schalti-breadcrumb">
+      <li class="schalti-breadcrumb-item"><a href="/">Schaltwerk</a></li>
+      <li class="schalti-breadcrumb-item active"><span aria-current="page">{% block crumb_label %}Dashboard{% endblock %}</span></li>
+    </ol>
+  </nav>
+{% endblock %}
+
+{% block sidebar %}
+  <aside class="schalti-sidebar" aria-label="Hauptnavigation">
+    {% include "schalti_ui/components/sidebar_brand.html" with brand_name="Schaltwerk" brand_icon="car" brand_url="/" %}
+    <nav class="schalti-sidebar-nav">
+      <div class="sidebar-group">
+        <div class="sidebar-group-label">Übersicht</div>
+        <a href="/" class="sidebar-link{% if active_nav == 'dashboard' %} is-active{% endif %}"{% if active_nav == 'dashboard' %} aria-current="page"{% endif %}>
+          {% icon "layout-dashboard" size=17 %}
+          <span class="sidebar-link-text">Dashboard</span>
+        </a>
+        <a href="/tabelle/" class="sidebar-link{% if active_nav == 'table' %} is-active{% endif %}"{% if active_nav == 'table' %} aria-current="page"{% endif %}>
+          {% icon "receipt" size=17 %}
+          <span class="sidebar-link-text">Rechnungen</span>
+          <span class="sidebar-link-badge">2</span>
+        </a>
+        <a href="/komponenten/" class="sidebar-link{% if active_nav == 'components' %} is-active{% endif %}"{% if active_nav == 'components' %} aria-current="page"{% endif %}>
+          {% icon "layers" size=17 %}
+          <span class="sidebar-link-text">Komponenten</span>
+        </a>
+      </div>
+
+      <div class="sidebar-group">
+        <div class="sidebar-group-label">Vorschau</div>
+        <a href="/anmeldung/" class="sidebar-link">
+          {% icon "calendar-plus" size=17 %}
+          <span class="sidebar-link-text">Öffentl. Formular</span>
+        </a>
+        <button type="button" class="sidebar-link" style="background:none;border:0;width:100%;text-align:start;" data-command-open>
+          {% icon "command" size=17 %}
+          <span class="sidebar-link-text">App-Switcher</span>
+          <span class="sidebar-link-badge">⌘K</span>
+        </button>
+      </div>
+    </nav>
+
+    <div class="schalti-sidebar-footer">
+      <button type="button" class="btn btn-ghost btn-sm schalti-collapse-btn" data-sidebar-toggle style="justify-content:flex-start;">
+        {% icon "panel-left" size=16 %}
+        <span class="sidebar-link-text">Einklappen</span>
+      </button>
+    </div>
+  </aside>
+
+  <!-- Mobiler Drawer -->
+  <dialog id="schalti-mobile-drawer" class="schalti-drawer" aria-label="Navigation">
+    <div class="schalti-drawer-sheet">
+      {% include "schalti_ui/components/sidebar_brand.html" with brand_name="Schaltwerk" brand_icon="car" brand_url="/" is_drawer=True %}
+      <nav class="schalti-sidebar-nav">
+        <div class="sidebar-group">
+          <div class="sidebar-group-label">Übersicht</div>
+          <a href="/" class="sidebar-link{% if active_nav == 'dashboard' %} is-active{% endif %}">{% icon "layout-dashboard" size=17 %}<span>Dashboard</span></a>
+          <a href="/tabelle/" class="sidebar-link{% if active_nav == 'table' %} is-active{% endif %}">{% icon "receipt" size=17 %}<span>Rechnungen</span><span class="sidebar-link-badge">2</span></a>
+          <a href="/komponenten/" class="sidebar-link{% if active_nav == 'components' %} is-active{% endif %}">{% icon "layers" size=17 %}<span>Komponenten</span></a>
+        </div>
+        <div class="sidebar-group">
+          <div class="sidebar-group-label">Vorschau</div>
+          <a href="/anmeldung/" class="sidebar-link">{% icon "calendar-plus" size=17 %}<span>Öffentl. Formular</span></a>
+        </div>
+      </nav>
+    </div>
+  </dialog>
+{% endblock %}
+
+{% block footer %}
+  <span>Schalti UI v2.0.0 — Design-System & Living Styleguide</span>
+  <span class="text-faint">Zero Shadow DOM · Native APIs · HTMX</span>
+{% endblock %}

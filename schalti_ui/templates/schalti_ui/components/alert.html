@@ -1,0 +1,11 @@
+{% load schalti_tags %}
+<div class="alert {{ variant|default:'info' }}" role="{% if variant == 'danger' %}alert{% else %}status{% endif %}">
+  {% icon icon_name|default:"info" size=18 css_class="alert-icon" %}
+  <div class="alert-body">
+    {% if title %}<div class="alert-title">{{ title }}</div>{% endif %}
+    <div>{{ message }}</div>
+  </div>
+  {% if dismissible %}
+    <button type="button" class="alert-close" aria-label="Schließen">{% icon "x" size=15 %}</button>
+  {% endif %}
+</div>

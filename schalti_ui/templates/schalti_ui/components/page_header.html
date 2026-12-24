@@ -1,0 +1,26 @@
+{% load schalti_tags %}
+<header class="page-header">
+  <div class="page-header-main">
+    {% if breadcrumb_items %}
+      <nav aria-label="Breadcrumb">
+        <ol class="schalti-breadcrumb">
+          {% for item in breadcrumb_items %}
+            <li class="schalti-breadcrumb-item{% if forloop.last %} active{% endif %}">
+              {% if item.url and not forloop.last %}
+                <a href="{{ item.url }}">{{ item.label }}</a>
+              {% else %}
+                <span{% if forloop.last %} aria-current="page"{% endif %}>{{ item.label }}</span>
+              {% endif %}
+            </li>
+          {% endfor %}
+        </ol>
+      </nav>
+    {% endif %}
+    <div class="page-header-title-row">
+      {% if show_accent|default:True %}<span class="page-header-accent" aria-hidden="true"></span>{% endif %}
+      <h1>{{ title }}</h1>
+    </div>
+    {% if subtitle %}<p class="page-header-subtitle">{{ subtitle }}</p>{% endif %}
+  </div>
+  {% if actions %}<div class="page-header-actions">{{ actions }}</div>{% endif %}
+</header>

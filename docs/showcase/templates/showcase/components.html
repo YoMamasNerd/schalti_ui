@@ -1,0 +1,232 @@
+{% extends "showcase/_sidebar_base.html" %}
+{% load schalti_tags %}
+
+{% block title %}Komponenten — Schalti UI v2{% endblock %}
+{% block crumb_label %}Komponenten{% endblock %}
+
+{% block content %}
+  <header class="page-header">
+    <div class="page-header-main">
+      <div class="page-header-title-row">
+        <span class="page-header-accent" aria-hidden="true"></span>
+        <h1>Komponenten & Design-System</h1>
+      </div>
+      <p class="page-header-subtitle">Kitchen Sink aller v2-Primitives – Zero Shadow DOM, native HTML-APIs und OKLCH-Tokens.</p>
+    </div>
+    <div class="page-header-actions">
+      <button type="button" class="btn btn-secondary" onclick="schaltiToast('Einstellungen gespeichert.', 'success')">Toast testen</button>
+      <button type="button" class="btn btn-primary" data-dialog-open="demo-modal">Dialog öffnen</button>
+    </div>
+  </header>
+
+  <div class="stack-lg">
+    <!-- Buttons -->
+    <section class="card">
+      <div class="card-header"><h2 class="card-title">Buttons & Gruppen</h2></div>
+      <div class="card-body stack">
+        <div class="flex flex-wrap items-center gap-2">
+          <button type="button" class="btn btn-primary">{% icon "plus" size=15 %} Primary</button>
+          <button type="button" class="btn btn-secondary">Secondary</button>
+          <button type="button" class="btn btn-outline">Outline</button>
+          <button type="button" class="btn btn-ghost">Ghost</button>
+          <button type="button" class="btn btn-success">Success</button>
+          <button type="button" class="btn btn-danger">Danger</button>
+          <button type="button" class="btn btn-danger-outline">Danger Outline</button>
+          <button type="button" class="btn btn-primary" disabled>Disabled</button>
+          <button type="button" class="btn btn-primary is-loading">Loading</button>
+        </div>
+        <div class="flex flex-wrap items-center gap-3">
+          <button type="button" class="btn btn-secondary btn-sm">Klein (sm)</button>
+          <button type="button" class="btn btn-secondary">Standard</button>
+          <button type="button" class="btn btn-secondary btn-lg">Groß (lg)</button>
+          <button type="button" class="btn btn-secondary btn-icon" data-tooltip="Bearbeiten" aria-label="Bearbeiten">{% icon "pencil" size=15 %}</button>
+          <div class="btn-group">
+            <button type="button" class="btn btn-outline btn-sm">Tag</button>
+            <button type="button" class="btn btn-secondary btn-sm">Woche</button>
+            <button type="button" class="btn btn-outline btn-sm">Monat</button>
+          </div>
+          <button type="button" class="btn btn-outline btn-sm" popovertarget="demo-dropdown">
+            Aktionen {% icon "chevron-down" size=14 %}
+          </button>
+          <div id="demo-dropdown" class="dropdown-menu" popover="auto">
+            <div class="dropdown-label">Rechnung</div>
+            <button type="button" class="dropdown-item">{% icon "pencil" size=15 %}<span>Bearbeiten</span></button>
+            <button type="button" class="dropdown-item">{% icon "copy" size=15 %}<span>Duplizieren</span></button>
+            <button type="button" class="dropdown-item">{% icon "download" size=15 %}<span>PDF exportieren</span></button>
+            <div class="dropdown-separator"></div>
+            <button type="button" class="dropdown-item dropdown-item-danger">{% icon "trash-2" size=15 %}<span>Löschen</span></button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Badges & Alerts -->
+    <div class="schalti-grid-2">
+      <section class="card">
+        <div class="card-header"><h2 class="card-title">Badges & Status-Pills</h2></div>
+        <div class="card-body stack">
+          <div class="flex flex-wrap gap-2">
+            <span class="badge badge-neutral">Neutral</span>
+            <span class="badge badge-primary">Primary</span>
+            <span class="badge badge-success">Success</span>
+            <span class="badge badge-warning">Warning</span>
+            <span class="badge badge-danger">Danger</span>
+            <span class="badge badge-outline">Outline</span>
+          </div>
+          <div class="flex flex-wrap gap-2">
+            {% status_pill "bezahlt" label="Bezahlt" %}
+            {% status_pill "offen" label="Offen" %}
+            {% status_pill "angezahlt" label="Angezahlt" %}
+            {% status_pill "archiviert" label="Neutral" %}
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <span class="score-badge score-high">98 % Match</span>
+            <span class="score-badge score-med">64 % Match</span>
+            <span class="score-badge score-low">28 % Match</span>
+            <span class="betrag-plus">+485,00 €</span>
+          </div>
+        </div>
+      </section>
+
+      <section class="card">
+        <div class="card-header"><h2 class="card-title">Alerts & Callouts</h2></div>
+        <div class="card-body stack-sm">
+          {% schalti_alert message="Information für den nächsten Kursstart." variant="info" dismissible=True %}
+          {% schalti_alert message="Export erfolgreich abgeschlossen." variant="success" %}
+          {% schalti_alert message="Bitte E-Mail-Adresse prüfen." variant="warning" %}
+          {% schalti_alert message="Verbindung zum FSM-Gateway fehlgeschlagen." variant="danger" %}
+        </div>
+      </section>
+    </div>
+
+    <!-- Formulare -->
+    <section class="card">
+      <div class="card-header"><h2 class="card-title">Formulare & Controls</h2></div>
+      <div class="card-body grid grid-cols-2 gap-5">
+        <div class="stack">
+          <div class="field">
+            <label class="label label-required" for="f-name">Vollständiger Name</label>
+            <input id="f-name" type="text" class="input" placeholder="Max Mustermann">
+          </div>
+          <div class="field">
+            <label class="label" for="f-search">Suche mit Icon</label>
+            <div class="input-group">
+              {% icon "search" size=15 css_class="input-icon" %}
+              <input id="f-search" type="search" class="input" placeholder="Schüler oder Rechnungsnr.…">
+            </div>
+          </div>
+          <div class="field">
+            <label class="label" for="f-class">Führerscheinklasse</label>
+            <select id="f-class" class="select">
+              <option>Klasse B (PKW)</option>
+              <option>Klasse B197 (Automatik/Schaltung)</option>
+              <option>Klasse A2 (Motorrad)</option>
+              <option>Klasse BE (Anhänger)</option>
+            </select>
+          </div>
+        </div>
+        <div class="stack">
+          <div class="field">
+            <label class="label" for="f-err">E-Mail (Validierungsfehler)</label>
+            <input id="f-err" type="email" class="input is-invalid" aria-invalid="true" value="ungueltige-adresse">
+            <span class="error-text">{% icon "alert-circle" size=13 %} Bitte eine gültige E-Mail-Adresse eingeben.</span>
+          </div>
+          <div class="field">
+            <label class="label" for="f-note">Notizen</label>
+            <textarea id="f-note" class="textarea" rows="2" placeholder="Interne Bemerkung…"></textarea>
+          </div>
+          <div class="flex flex-wrap gap-5">
+            <label class="check-label"><input type="checkbox" class="checkbox" checked><span>Checkbox aktiv</span></label>
+            <label class="check-label"><input type="radio" name="r1" class="radio" checked><span>Option A</span></label>
+            <label class="check-label"><input type="checkbox" role="switch" class="switch" checked><span>Switch an</span></label>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Tabs & Accordion -->
+    <div class="schalti-grid-2">
+      <section class="card">
+        <div class="card-header"><h2 class="card-title">Tabs (Tastatur-fähig)</h2></div>
+        <div class="card-body tabs">
+          <div class="tab-list" role="tablist" aria-label="Demo Tabs">
+            <button type="button" class="tab" role="tab" id="t-1" aria-selected="true" aria-controls="p-1">Übersicht</button>
+            <button type="button" class="tab" role="tab" id="t-2" aria-selected="false" aria-controls="p-2" tabindex="-1">Zahlungen</button>
+            <button type="button" class="tab" role="tab" id="t-3" aria-selected="false" aria-controls="p-3" tabindex="-1">Protokoll</button>
+          </div>
+          <div id="p-1" role="tabpanel" aria-labelledby="t-1" class="tab-panel text-sm text-muted">
+            Übersichtsdaten mit Tastaturnavigation (Pfeiltasten, Home, End).
+          </div>
+          <div id="p-2" role="tabpanel" aria-labelledby="t-2" class="tab-panel text-sm text-muted" hidden>
+            Letzte Zahlung: <span class="font-mono">485,00 €</span> per SumUp.
+          </div>
+          <div id="p-3" role="tabpanel" aria-labelledby="t-3" class="tab-panel text-sm text-muted" hidden>
+            Keine Fehler im letzten Synchronisationslauf.
+          </div>
+        </div>
+      </section>
+
+      <section class="card">
+        <div class="card-header"><h2 class="card-title">Accordion (natives &lt;details&gt;)</h2></div>
+        <div class="card-body">
+          <div class="accordion">
+            <details open>
+              <summary>Wie funktioniert der Dark Mode?</summary>
+              <div class="accordion-body">Alle Tokens nutzen OKLCH mit <code>light-dark()</code> und folgen der Systemeinstellung.</div>
+            </details>
+            <details>
+              <summary>Werden externe CDNs genutzt?</summary>
+              <div class="accordion-body">Nein. Variable Fonts, Lucide SVG-Sprite und HTMX sind vollständig lokal gebündelt.</div>
+            </details>
+            <details>
+              <summary>Wie bindet Go die Assets ein?</summary>
+              <div class="accordion-body">Einfach <code>schalti.css</code>, <code>schalti.js</code>, Fonts und das Icon-Sprite per <code>embed.FS</code> ausliefern.</div>
+            </details>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <!-- Loading, Skeleton, Empty State -->
+    <div class="schalti-grid-2">
+      <section class="card">
+        <div class="card-header"><h2 class="card-title">Progress, Spinner & Skeleton</h2></div>
+        <div class="card-body stack">
+          <div class="progress"><div class="progress-bar" style="width: 68%"></div></div>
+          <div class="progress"><div class="progress-bar is-success" style="width: 100%"></div></div>
+          <div class="flex items-center gap-3">
+            <span class="schalti-spinner" aria-label="Lädt"></span>
+            <span class="text-sm text-muted">Synchronisiere mit FSM-Gateway…</span>
+          </div>
+          <div class="stack-sm">
+            <div class="skeleton" style="height:1rem;width:65%;"></div>
+            <div class="skeleton" style="height:0.85rem;width:90%;"></div>
+            <div class="skeleton" style="height:0.85rem;width:45%;"></div>
+          </div>
+        </div>
+      </section>
+
+      {% empty_state title="Keine offenen Erinnerungen" text="Alle Teilnehmer wurden bereits über ihren nächsten Kursstart informiert." icon_name="mail-check" action_label="Zum Dashboard" action_url="/" %}
+    </div>
+
+    <!-- Icons -->
+    <section class="card">
+      <div class="card-header">
+        <h2 class="card-title">Lucide SVG-Sprite (Auszug)</h2>
+        <span class="badge badge-neutral">144 Icons · 28,8 KB</span>
+      </div>
+      <div class="card-body" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(6.5rem,1fr));gap:0.5rem;">
+        {% for ic in icon_samples %}
+          <div class="flex flex-col items-center gap-1" style="padding:0.65rem 0.35rem;border:1px solid var(--ui-border-subtle);border-radius:var(--ui-radius-sm);">
+            {% icon ic size=18 %}
+            <span class="text-xs text-muted truncate" style="max-width:100%;">{{ ic }}</span>
+          </div>
+        {% endfor %}
+      </div>
+    </section>
+  </div>
+{% endblock %}
+
+{% block modals %}
+  {% include "schalti_ui/components/confirm_dialog.html" with dialog_id="demo-modal" title="Datensatz löschen?" description="Diese Aktion kann nicht rückgängig gemacht werden." message="Soll die ausgewählte Rechnung wirklich dauerhaft entfernt werden?" confirm_label="Endgültig löschen" %}
+{% endblock %}

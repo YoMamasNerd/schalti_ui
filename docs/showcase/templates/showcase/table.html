@@ -1,0 +1,95 @@
+{% extends "showcase/_sidebar_base.html" %}
+{% load schalti_tags %}
+
+{% block title %}Rechnungen — Schalti UI v2{% endblock %}
+{% block crumb_label %}Rechnungen{% endblock %}
+
+{% block content %}
+  <header class="page-header">
+    <div class="page-header-main">
+      <div class="page-header-title-row">
+        <span class="page-header-accent" aria-hidden="true"></span>
+        <h1>Rechnungen</h1>
+      </div>
+      <p class="page-header-subtitle">Vollständige Übersicht mit Suche, Filter-Pills, Zeilenmenüs und deutscher Betragsformatierung.</p>
+    </div>
+    <div class="page-header-actions">
+      <button type="button" class="btn btn-secondary">{% icon "download" size=15 %}<span>CSV Export</span></button>
+      <button type="button" class="btn btn-primary">{% icon "plus" size=15 %}<span>Neue Rechnung</span></button>
+    </div>
+  </header>
+
+  <section class="table-card">
+    <form class="table-toolbar" method="get">
+      <div class="table-toolbar-group" style="flex:1;min-width:16rem;">
+        <div class="input-group" style="max-width:18rem;">
+          {% icon "search" size=15 css_class="input-icon" %}
+          <input type="search" name="q" value="{{ query }}" class="input input-sm" placeholder="Name oder Nummer…" aria-label="Rechnungen suchen">
+        </div>
+        <div class="filter-pills">
+          <a href="/tabelle/?status=alle" class="filter-pill{% if active_status == 'alle' %} active{% endif %}">Alle ({{ counts.alle }})</a>
+          <a href="/tabelle/?status=offen" class="filter-pill{% if active_status == 'offen' %} active{% endif %}">Offen ({{ counts.offen }})</a>
+          <a href="/tabelle/?status=bezahlt" class="filter-pill{% if active_status == 'bezahlt' %} active{% endif %}">Bezahlt ({{ counts.bezahlt }})</a>
+          <a href="/tabelle/?status=angezahlt" class="filter-pill{% if active_status == 'angezahlt' %} active{% endif %}">Angezahlt ({{ counts.angezahlt }})</a>
+        </div>
+      </div>
+    </form>
+
+    <div class="table-wrapper">
+      <table class="table">
+        <thead>
+          <tr>
+            <th style="width:2.5rem;"><input type="checkbox" class="checkbox" aria-label="Alle auswählen" onchange="schaltiSetAllChecked('.table tbody', this.checked)"></th>
+            <th><button type="button" class="th-sort">Nummer {% icon "chevrons-up-down" size=13 %}</button></th>
+            <th><button type="button" class="th-sort">Fahrschüler {% icon "chevrons-up-down" size=13 %}</button></th>
+            <th>Klasse</th>
+            <th>Datum</th>
+            <th>Status</th>
+            <th class="num">Betrag</th>
+            <th style="width:3rem;"></th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for r in rows %}
+            <tr>
+              <td><input type="checkbox" class="checkbox" aria-label="Auswählen {{ r.nr }}"></td>
+              <td class="font-mono text-xs nowrap">{{ r.nr }}</td>
+              <td class="font-medium">{{ r.name }}</td>
+              <td><span class="badge badge-outline">{{ r.klasse }}</span></td>
+              <td class="text-muted nowrap tabular-nums">{{ r.datum }}</td>
+              <td>{% status_pill r.status label=r.label %}</td>
+              <td class="num font-semibold">{{ r.betrag|currency_de }}</td>
+              <td class="text-right">
+                <button type="button" class="btn btn-ghost btn-icon btn-sm" popovertarget="row-menu-{{ forloop.counter }}" aria-label="Aktionen für {{ r.nr }}">
+                  {% icon "more-vertical" size=15 %}
+                </button>
+                <div id="row-menu-{{ forloop.counter }}" class="dropdown-menu dropdown-menu--end" popover="auto">
+                  <button type="button" class="dropdown-item">{% icon "eye" size=15 %}<span>Details öffnen</span></button>
+                  <button type="button" class="dropdown-item">{% icon "download" size=15 %}<span>PDF herunterladen</span></button>
+                  <button type="button" class="dropdown-item">{% icon "send" size=15 %}<span>Zahlungslink senden</span></button>
+                  <div class="dropdown-separator"></div>
+                  <button type="button" class="dropdown-item dropdown-item-danger">{% icon "trash-2" size=15 %}<span>Stornieren</span></button>
+                </div>
+              </td>
+            </tr>
+          {% empty %}
+            <tr><td colspan="8" style="padding:2rem;">{% empty_state title="Keine Rechnungen gefunden" text="Passe Suche oder Filter an." icon_name="search" %}</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+
+    <div class="table-footer">
+      <span class="tabular-nums">Zeige {{ rows|length }} von {{ counts.alle }} Einträgen</span>
+      <nav aria-label="Seitennavigation">
+        <ul class="pagination">
+          <li><a href="#" aria-label="Zurück">{% icon "chevron-left" size=14 %}</a></li>
+          <li><a href="#" class="is-active" aria-current="page">1</a></li>
+          <li><a href="#">2</a></li>
+          <li><a href="#">3</a></li>
+          <li><a href="#" aria-label="Weiter">{% icon "chevron-right" size=14 %}</a></li>
+        </ul>
+      </nav>
+    </div>
+  </section>
+{% endblock %}

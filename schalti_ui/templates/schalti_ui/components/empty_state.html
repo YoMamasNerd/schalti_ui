@@ -1,0 +1,11 @@
+{% load schalti_tags %}
+<div class="empty-state">
+  <div class="empty-state-icon" aria-hidden="true">
+    {% icon icon_name|default:"folder-open" size=22 %}
+  </div>
+  <div class="empty-state-title">{{ title }}</div>
+  {% if text %}<p class="empty-state-text">{{ text }}</p>{% endif %}
+  {% if action_label and action_url %}
+    <a href="{{ action_url }}" class="btn btn-primary btn-sm mt-2">{{ action_label }}</a>
+  {% endif %}
+</div>

@@ -1,0 +1,574 @@
+@layer layout {
+  /* ==========================================================================
+   * Skip-Link für Tastaturnavigation
+   * ========================================================================== */
+  .skip-link {
+    position: fixed;
+    inset-block-start: -100%;
+    inset-inline-start: 0.75rem;
+    z-index: 9999;
+    padding: 0.5rem 0.9rem;
+    background: var(--ui-primary);
+    color: var(--ui-on-primary);
+    border-radius: var(--ui-radius-sm);
+    font-size: 0.875rem;
+    font-weight: 500;
+  }
+  .skip-link:focus {
+    inset-block-start: 0.75rem;
+    text-decoration: none;
+  }
+
+  /* ==========================================================================
+   * App-Shell: Gemeinsame Grundstruktur
+   * ========================================================================== */
+  .schalti-shell {
+    display: flex;
+    flex-direction: column;
+    min-height: 100svh;
+    background: var(--ui-bg);
+  }
+
+  .schalti-shell-body {
+    display: flex;
+    flex: 1;
+    min-width: 0;
+  }
+
+  .schalti-main-column {
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+    min-width: 0;
+    min-height: 100svh;
+  }
+
+  /* ==========================================================================
+   * Sidebar-Layout (Desktop fixed/sticky, klappbare Icon-Rail)
+   * ========================================================================== */
+  .schalti-sidebar {
+    display: none;
+    flex-direction: column;
+    position: sticky;
+    inset-block-start: 0;
+    height: 100svh;
+    width: var(--ui-sidebar-w);
+    flex-shrink: 0;
+    background: var(--ui-bg-sidebar);
+    border-inline-end: 1px solid var(--ui-border);
+    transition: width 0.2s cubic-bezier(0.22, 1, 0.36, 1);
+    z-index: 40;
+    overflow: hidden;
+  }
+
+  @media (min-width: 1024px) {
+    .schalti-shell--sidebar .schalti-sidebar {
+      display: flex;
+    }
+    .schalti-shell--sidebar .schalti-drawer-trigger {
+      display: none;
+    }
+  }
+
+  .schalti-sidebar-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+    height: var(--ui-topbar-h);
+    padding: 0 0.875rem;
+    border-block-end: 1px solid var(--ui-border-subtle);
+    flex-shrink: 0;
+  }
+
+  .schalti-brand {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.6rem;
+    font-size: 0.9375rem;
+    font-weight: 650;
+    letter-spacing: -0.02em;
+    color: var(--ui-text);
+    text-decoration: none;
+    min-width: 0;
+    white-space: nowrap;
+  }
+  .schalti-brand:hover {
+    text-decoration: none;
+    color: var(--ui-text);
+  }
+  .schalti-brand-mark {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 1.75rem;
+    height: 1.75rem;
+    border-radius: var(--ui-radius-sm);
+    background: var(--ui-primary);
+    color: var(--ui-on-primary);
+    flex-shrink: 0;
+    position: relative;
+  }
+  .schalti-brand-mark::after {
+    content: "";
+    position: absolute;
+    inset-block-end: -2px;
+    inset-inline-end: -2px;
+    width: 0.5rem;
+    height: 0.5rem;
+    border-radius: 50%;
+    background: var(--ui-brand-red);
+    border: 2px solid var(--ui-bg-sidebar);
+  }
+  .schalti-shell--topbar .schalti-brand-mark::after {
+    border-color: var(--ui-surface);
+  }
+  .schalti-brand-text {
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .schalti-sidebar-nav {
+    flex: 1;
+    overflow-y: auto;
+    padding: 0.75rem 0.625rem;
+    display: flex;
+    flex-direction: column;
+    gap: 1.125rem;
+  }
+
+  .sidebar-group {
+    display: flex;
+    flex-direction: column;
+    gap: 0.125rem;
+  }
+
+  .sidebar-group-label {
+    padding: 0.25rem 0.625rem 0.375rem;
+    font-size: 0.6875rem;
+    font-weight: 600;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    color: var(--ui-text-faint);
+    white-space: nowrap;
+    overflow: hidden;
+  }
+
+  .sidebar-link {
+    display: flex;
+    align-items: center;
+    gap: 0.625rem;
+    padding: 0.45rem 0.625rem;
+    border-radius: var(--ui-radius-sm);
+    font-size: 0.875rem;
+    font-weight: 500;
+    color: var(--ui-text-secondary);
+    text-decoration: none;
+    white-space: nowrap;
+    transition: background-color 0.12s ease, color 0.12s ease;
+    position: relative;
+  }
+  .sidebar-link:hover {
+    background: var(--ui-surface-hover);
+    color: var(--ui-text);
+    text-decoration: none;
+  }
+  .sidebar-link.is-active,
+  .sidebar-link[aria-current="page"] {
+    background: var(--ui-primary-subtle);
+    color: var(--ui-primary-text);
+    font-weight: 600;
+  }
+  .sidebar-link.is-active::before,
+  .sidebar-link[aria-current="page"]::before {
+    content: "";
+    position: absolute;
+    inset-inline-start: -0.625rem;
+    inset-block: 0.4rem;
+    width: 3px;
+    border-radius: 0 3px 3px 0;
+    background: var(--ui-primary);
+  }
+  .sidebar-link .schalti-icon {
+    width: 1.05rem;
+    height: 1.05rem;
+    color: var(--ui-text-muted);
+  }
+  .sidebar-link.is-active .schalti-icon,
+  .sidebar-link[aria-current="page"] .schalti-icon {
+    color: var(--ui-primary);
+  }
+  .sidebar-link-badge {
+    margin-inline-start: auto;
+    font-size: 0.6875rem;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+    padding: 0.0625rem 0.45rem;
+    border-radius: var(--ui-radius-pill);
+    background: var(--ui-surface);
+    border: 1px solid var(--ui-border);
+    color: var(--ui-text-muted);
+  }
+  .sidebar-link.is-active .sidebar-link-badge,
+  .sidebar-link[aria-current="page"] .sidebar-link-badge {
+    background: var(--ui-surface);
+    border-color: var(--ui-primary-border);
+    color: var(--ui-primary-text);
+  }
+
+  .schalti-sidebar-footer {
+    border-block-start: 1px solid var(--ui-border-subtle);
+    padding: 0.625rem;
+    flex-shrink: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+  }
+
+  /* Eingeklappter Zustand (Icon-Rail) */
+  @media (min-width: 1024px) {
+    .schalti-shell--sidebar.is-collapsed .schalti-sidebar,
+    :root[data-sidebar-collapsed="true"] .schalti-shell--sidebar .schalti-sidebar {
+      width: var(--ui-sidebar-w-collapsed);
+    }
+    .schalti-shell--sidebar.is-collapsed .schalti-brand-text,
+    .schalti-shell--sidebar.is-collapsed .sidebar-group-label,
+    .schalti-shell--sidebar.is-collapsed .sidebar-link-text,
+    .schalti-shell--sidebar.is-collapsed .sidebar-link-badge,
+    :root[data-sidebar-collapsed="true"] .schalti-shell--sidebar .schalti-brand-text,
+    :root[data-sidebar-collapsed="true"] .schalti-shell--sidebar .sidebar-group-label,
+    :root[data-sidebar-collapsed="true"] .schalti-shell--sidebar .sidebar-link-text,
+    :root[data-sidebar-collapsed="true"] .schalti-shell--sidebar .sidebar-link-badge {
+      display: none;
+    }
+    .schalti-shell--sidebar.is-collapsed .schalti-sidebar-header,
+    :root[data-sidebar-collapsed="true"] .schalti-shell--sidebar .schalti-sidebar-header {
+      justify-content: center;
+      padding: 0;
+    }
+    .schalti-shell--sidebar.is-collapsed .sidebar-link,
+    :root[data-sidebar-collapsed="true"] .schalti-shell--sidebar .sidebar-link {
+      justify-content: center;
+      padding: 0.55rem;
+    }
+    .schalti-shell--sidebar.is-collapsed .sidebar-link.is-active::before,
+    .schalti-shell--sidebar.is-collapsed .sidebar-link[aria-current="page"]::before,
+    :root[data-sidebar-collapsed="true"] .schalti-shell--sidebar .sidebar-link.is-active::before,
+    :root[data-sidebar-collapsed="true"] .schalti-shell--sidebar .sidebar-link[aria-current="page"]::before {
+      inset-inline-start: -0.625rem;
+    }
+    .schalti-shell--sidebar.is-collapsed .schalti-collapse-btn,
+    :root[data-sidebar-collapsed="true"] .schalti-shell--sidebar .schalti-collapse-btn {
+      width: 100%;
+      justify-content: center;
+    }
+  }
+
+  /* ==========================================================================
+   * Mobile Navigation Drawer (<dialog>)
+   * ========================================================================== */
+  dialog.schalti-drawer {
+    --drawer-width: min(17.5rem, 84dvw, 100dvw - 2.5rem);
+    inset: 0;
+    width: auto;
+    height: auto;
+    max-width: none;
+    max-height: none;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    overflow: visible;
+  }
+  dialog.schalti-drawer::backdrop {
+    background: var(--ui-backdrop);
+    backdrop-filter: blur(2px);
+    overflow: hidden;
+    overscroll-behavior: contain;
+  }
+  dialog.schalti-drawer:modal {
+    overscroll-behavior: contain;
+  }
+  dialog.schalti-drawer[open] {
+    display: flex;
+  }
+  .schalti-drawer-sheet {
+    display: flex;
+    flex-direction: column;
+    width: var(--drawer-width);
+    height: 100svh;
+    background: var(--ui-bg-sidebar);
+    border-inline-end: 1px solid var(--ui-border);
+    box-shadow: var(--ui-shadow-lg);
+    overflow-y: auto;
+  }
+  dialog.schalti-drawer[open] .schalti-drawer-sheet {
+    transform: translateX(0);
+    transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+    @starting-style {
+      transform: translateX(-100%);
+    }
+  }
+  dialog.schalti-drawer[data-closing] .schalti-drawer-sheet {
+    transform: translateX(-100%);
+  }
+
+  /* ==========================================================================
+   * Schlanke Sticky Topbar (56px)
+   * ========================================================================== */
+  .schalti-header {
+    position: sticky;
+    inset-block-start: 0;
+    z-index: 30;
+    height: var(--ui-topbar-h);
+    background: color-mix(in oklab, var(--ui-surface) 88%, transparent);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    border-block-end: 1px solid var(--ui-border);
+    flex-shrink: 0;
+  }
+
+  .schalti-nav-container {
+    height: 100%;
+    padding: 0 1rem;
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+  }
+  @media (min-width: 768px) {
+    .schalti-nav-container {
+      padding: 0 1.5rem;
+    }
+  }
+  .schalti-shell--topbar .schalti-nav-container {
+    max-width: var(--ui-content-max);
+    margin-inline: auto;
+  }
+
+  .schalti-topbar-left {
+    display: flex;
+    align-items: center;
+    gap: 0.625rem;
+    min-width: 0;
+    flex: 1;
+  }
+
+  .schalti-topbar-right {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    margin-inline-start: auto;
+    flex-shrink: 0;
+  }
+
+  .schalti-nav-user {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+
+  /* Optionale Inline-Subnav (für Topbar-Apps) */
+  .schalti-subnav {
+    border-block-end: 1px solid var(--ui-border);
+    background: var(--ui-surface);
+  }
+  .schalti-subnav-container {
+    max-width: var(--ui-content-max);
+    margin-inline: auto;
+    padding: 0.5rem 1rem;
+    display: flex;
+    align-items: center;
+    gap: 0.375rem;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  .schalti-subnav-container::-webkit-scrollbar {
+    display: none;
+  }
+  @media (min-width: 768px) {
+    .schalti-subnav-container {
+      padding: 0.5rem 1.5rem;
+    }
+  }
+
+  /* Command-Palette / App-Switcher Trigger in Topbar */
+  .schalti-cmd-trigger {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    height: 2rem;
+    padding: 0 0.625rem;
+    border-radius: var(--ui-radius-sm);
+    border: 1px solid var(--ui-border);
+    background: var(--ui-surface-subtle);
+    color: var(--ui-text-muted);
+    font-size: 0.8125rem;
+    font-weight: 500;
+    transition: border-color 0.12s ease, background-color 0.12s ease, color 0.12s ease;
+    white-space: nowrap;
+  }
+  .schalti-cmd-trigger:hover {
+    background: var(--ui-surface-hover);
+    border-color: var(--ui-border-strong);
+    color: var(--ui-text);
+  }
+  .schalti-cmd-trigger-text,
+  .schalti-cmd-trigger kbd {
+    display: none;
+  }
+  @media (min-width: 640px) {
+    .schalti-cmd-trigger {
+      min-width: 12.75rem;
+      justify-content: space-between;
+    }
+    .schalti-cmd-trigger-text,
+    .schalti-cmd-trigger kbd {
+      display: inline-flex;
+    }
+  }
+
+  /* User Trigger Pill */
+  .user-trigger {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    height: 2rem;
+    padding: 0 0.5rem 0 0.25rem;
+    border-radius: var(--ui-radius-pill);
+    border: 1px solid var(--ui-border);
+    background: var(--ui-surface);
+    color: var(--ui-text);
+    font-size: 0.8125rem;
+    font-weight: 500;
+    transition: background-color 0.12s ease, border-color 0.12s ease;
+  }
+  .user-trigger:hover {
+    background: var(--ui-surface-subtle);
+    border-color: var(--ui-border-strong);
+  }
+  .user-avatar {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 1.5rem;
+    height: 1.5rem;
+    border-radius: 50%;
+    background: var(--ui-primary-subtle);
+    color: var(--ui-primary-text);
+    font-size: 0.72rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    flex-shrink: 0;
+  }
+  .user-trigger-name {
+    display: none;
+    max-width: 9rem;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  @media (min-width: 640px) {
+    .user-trigger-name {
+      display: inline;
+    }
+  }
+
+  /* ==========================================================================
+   * Main Content & Footer
+   * ========================================================================== */
+  .schalti-main {
+    flex: 1;
+    width: 100%;
+    max-width: var(--ui-content-max);
+    margin-inline: auto;
+    padding: 1.25rem 1rem 3rem;
+  }
+  @media (min-width: 768px) {
+    .schalti-main {
+      padding: 1.75rem 1.75rem 3.5rem;
+    }
+  }
+
+  .schalti-shell--sidebar .schalti-main {
+    max-width: 86rem;
+  }
+
+  .schalti-main--narrow {
+    max-width: 44rem;
+  }
+
+  .schalti-footer {
+    margin-block-start: auto;
+    border-block-start: 1px solid var(--ui-border-subtle);
+    padding: 1rem 1.5rem;
+    text-align: center;
+    color: var(--ui-text-faint);
+    font-size: 0.8125rem;
+  }
+  .schalti-shell--sidebar .schalti-footer {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.25rem;
+    text-align: center;
+  }
+  @media (min-width: 640px) {
+    .schalti-shell--sidebar .schalti-footer {
+      flex-direction: row;
+      justify-content: space-between;
+      text-align: start;
+    }
+  }
+
+  /* ==========================================================================
+   * Page-Header (Titel + Subtitle + Breadcrumb + Action-Slot)
+   * ========================================================================== */
+  .page-header {
+    display: flex;
+    flex-direction: column;
+    gap: 0.875rem;
+    margin-block-end: 1.5rem;
+  }
+  @media (min-width: 640px) {
+    .page-header {
+      flex-direction: row;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 1.25rem;
+    }
+  }
+  .page-header-main {
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+    min-width: 0;
+  }
+  .page-header-title-row {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    flex-wrap: wrap;
+  }
+  .page-header-accent {
+    width: 0.25rem;
+    height: 1.35rem;
+    border-radius: 99px;
+    background: var(--ui-brand-red);
+    flex-shrink: 0;
+  }
+  .page-header-subtitle {
+    font-size: 0.9rem;
+    color: var(--ui-text-muted);
+    margin: 0;
+  }
+  .page-header-actions {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    flex-shrink: 0;
+  }
+}

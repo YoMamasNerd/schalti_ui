@@ -1,0 +1,23 @@
+{% load schalti_tags %}
+<div class="stat-card">
+  <div class="stat-card-top">
+    <span class="stat-label">{{ label }}</span>
+    {% if icon_name %}
+      <span class="stat-icon is-{{ tone|default:'primary' }}" aria-hidden="true">
+        {% icon icon_name size=16 %}
+      </span>
+    {% endif %}
+  </div>
+  <div class="stat-value">{{ value }}</div>
+  {% if delta or meta %}
+    <div class="stat-meta">
+      {% if delta %}
+        <span class="stat-delta is-{{ delta_dir|default:'up' }}">
+          {% if delta_dir == 'down' %}{% icon "arrow-down" size=12 %}{% else %}{% icon "arrow-up" size=12 %}{% endif %}
+          {{ delta }}
+        </span>
+      {% endif %}
+      {% if meta %}<span>{{ meta }}</span>{% endif %}
+    </div>
+  {% endif %}
+</div>

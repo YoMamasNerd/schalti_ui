@@ -1,0 +1,64 @@
+{% extends "schalti_ui/base.html" %}
+{% load schalti_tags %}
+
+{% block title %}Kursanmeldung — Fahrschule Schaltwerk{% endblock %}
+{% block app_title %}Fahrschule Schaltwerk{% endblock %}
+{% block main_class %}schalti-main--narrow{% endblock %}
+{% block app_switcher %}{% endblock %}
+
+{% block content %}
+  <header class="page-header">
+    <div class="page-header-main">
+      <div class="page-header-title-row">
+        <span class="page-header-accent" aria-hidden="true"></span>
+        <h1>Theoriekurs-Anmeldung</h1>
+      </div>
+      <p class="page-header-subtitle">Schlichtes Topbar-only-Layout für öffentliche Seiten (wie schalti_theorie & schalti_termine).</p>
+    </div>
+    <div class="page-header-actions">
+      <a href="/" class="btn btn-ghost btn-sm">{% icon "arrow-left" size=14 %} Zurück zum Showcase</a>
+    </div>
+  </header>
+
+  <form class="card" onsubmit="event.preventDefault(); schaltiToast('Anmeldung erfolgreich gesendet!', 'success');">
+    <div class="card-header">
+      <div>
+        <h2 class="card-title">Deine Angaben</h2>
+        <p class="card-description">Alle mit * markierten Felder sind Pflichtfelder.</p>
+      </div>
+    </div>
+    <div class="card-body stack">
+      <div class="field">
+        <label class="label label-required" for="anm-kurs">Gewünschter Kurs</label>
+        <select id="anm-kurs" class="select">
+          {% for c in courses %}
+            <option>{{ c.titel }} ({{ c.zeitraum }})</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="grid grid-cols-2 gap-4">
+        <div class="field">
+          <label class="label label-required" for="anm-vn">Vorname</label>
+          <input id="anm-vn" type="text" class="input" placeholder="Lena">
+        </div>
+        <div class="field">
+          <label class="label label-required" for="anm-nn">Nachname</label>
+          <input id="anm-nn" type="text" class="input" placeholder="Hoffmann">
+        </div>
+      </div>
+      <div class="field">
+        <label class="label label-required" for="anm-mail">E-Mail-Adresse</label>
+        <input id="anm-mail" type="email" class="input" placeholder="lena@beispiel.de">
+        <span class="hint">Du erhältst sofort eine Bestätigung per E-Mail.</span>
+      </div>
+      <label class="check-label">
+        <input type="checkbox" class="checkbox" required checked>
+        <span>Ich habe die Teilnahmebedingungen gelesen.</span>
+      </label>
+    </div>
+    <div class="card-footer">
+      <button type="button" class="btn btn-secondary">Zurücksetzen</button>
+      <button type="submit" class="btn btn-primary">{% icon "send" size=15 %}<span>Verbindlich anmelden</span></button>
+    </div>
+  </form>
+{% endblock %}

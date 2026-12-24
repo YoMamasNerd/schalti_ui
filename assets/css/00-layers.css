@@ -1,0 +1,4 @@
+/* Schalti UI v2.0 – Cascade Layer Order
+ * Explizite Prioritätszonen: reset < tokens < base < layout < components < compat < utilities
+ */
+@layer reset, tokens, base, layout, components, compat, utilities;

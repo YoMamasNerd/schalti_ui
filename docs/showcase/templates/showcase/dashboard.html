@@ -1,0 +1,149 @@
+{% extends "showcase/_sidebar_base.html" %}
+{% load schalti_tags %}
+
+{% block title %}Dashboard — Schalti UI v2{% endblock %}
+{% block crumb_label %}Dashboard{% endblock %}
+
+{% block content %}
+  <header class="page-header">
+    <div class="page-header-main">
+      <div class="page-header-title-row">
+        <span class="page-header-accent" aria-hidden="true"></span>
+        <h1>Dashboard</h1>
+        <span class="badge badge-primary">v2.0</span>
+      </div>
+      <p class="page-header-subtitle">Überblick über laufende Theoriekurse, offene Rechnungen und heutige Fahrstunden.</p>
+    </div>
+    <div class="page-header-actions">
+      <button type="button" class="btn btn-secondary" onclick="schaltiToast('Synchronisation mit FSM gestartet.', 'info')">
+        {% icon "refresh-cw" size=15 %}
+        <span>Sync starten</span>
+      </button>
+      <button type="button" class="btn btn-primary" data-dialog-open="demo-new-course">
+        {% icon "plus" size=16 %}
+        <span>Neuer Kurs</span>
+      </button>
+    </div>
+  </header>
+
+  <section class="stat-grid" aria-label="Kennzahlen">
+    {% stat_card label="Umsatz (Dezember)" value="18.420,50 €" icon_name="euro" tone="primary" delta="+12,4 %" delta_dir="up" meta="ggü. Vormonat" %}
+    {% stat_card label="Offene Posten" value="1.395,50 €" icon_name="receipt" tone="danger" delta="2 fällig" delta_dir="down" meta="seit > 7 Tagen" %}
+    {% stat_card label="Aktive Fahrschüler" value="142" icon_name="users" tone="success" delta="+9" delta_dir="up" meta="diese Woche" %}
+    {% stat_card label="Auslastung Theorie" value="89 %" icon_name="graduation-cap" tone="warning" meta="16 / 18 Plätze" %}
+  </section>
+
+  <div class="mb-6">
+    {% schalti_alert message="Zwei Rechnungen warten seit über 7 Tagen auf Zahlungseingang. Prüfe die offenen SumUp-Zuordnungen." variant="warning" title="Hinweis zur Buchhaltung" dismissible=True %}
+  </div>
+
+  <div class="schalti-grid-split">
+    <section class="table-card">
+      <div class="table-toolbar">
+        <div>
+          <h2 class="card-title">Letzte Rechnungen</h2>
+          <p class="card-description">Neueste Buchungen aus django_rechn</p>
+        </div>
+        <a href="/tabelle/" class="btn btn-ghost btn-sm">
+          <span>Alle anzeigen</span>
+          {% icon "arrow-right" size=14 %}
+        </a>
+      </div>
+      <div class="table-wrapper">
+        <table class="table">
+          <thead>
+            <tr>
+              <th>Nr.</th>
+              <th>Schüler</th>
+              <th>Status</th>
+              <th class="num">Betrag</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for inv in invoices %}
+              <tr>
+                <td class="font-mono text-xs text-muted nowrap">{{ inv.nr }}</td>
+                <td>
+                  <div class="font-medium">{{ inv.name }}</div>
+                  <div class="text-xs text-muted">Klasse {{ inv.klasse }} · {{ inv.datum }}</div>
+                </td>
+                <td>{% status_pill inv.status label=inv.label %}</td>
+                <td class="num font-medium">{{ inv.betrag|currency_de }}</td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="card">
+      <div class="card-header">
+        <div>
+          <h2 class="card-title">Nächste Theoriekurse</h2>
+          <p class="card-description">Auslastung Samstag–Samstag</p>
+        </div>
+        <a href="/anmeldung/" class="btn btn-outline btn-sm">Formular</a>
+      </div>
+      <div class="card-body stack">
+        {% for c in courses %}
+          <div class="stack-sm">
+            <div class="flex items-center justify-between gap-2">
+              <div class="min-w-0">
+                <div class="font-semibold text-sm truncate">{{ c.titel }}</div>
+                <div class="text-xs text-muted">{{ c.zeitraum }} · <span class="font-mono">{{ c.code }}</span></div>
+              </div>
+              {% status_pill c.status label=c.label %}
+            </div>
+            <div class="flex items-center gap-3">
+              <div class="progress flex-1">
+                <div class="progress-bar{% if c.belegt >= 15 %} is-warning{% else %} is-success{% endif %}" style="width: {% widthratio c.belegt c.plaetze 100 %}%"></div>
+              </div>
+              <span class="text-xs text-muted tabular-nums nowrap">{{ c.belegt }}/{{ c.plaetze }}</span>
+            </div>
+          </div>
+          {% if not forloop.last %}<hr style="margin:0.15rem 0;">{% endif %}
+        {% endfor %}
+      </div>
+    </section>
+  </div>
+{% endblock %}
+
+{% block modals %}
+  <dialog id="demo-new-course" class="dialog" closedby="any" aria-labelledby="dlg-course-title">
+    <div class="dialog-header">
+      <div>
+        <h1 id="dlg-course-title" class="dialog-title">Neuen Theoriekurs anlegen</h1>
+        <p class="dialog-description">Intensivkurse laufen standardmäßig Samstag bis Samstag.</p>
+      </div>
+      <button type="button" class="btn btn-ghost btn-icon btn-sm" data-dialog-close aria-label="Schließen">
+        {% icon "x" size=16 %}
+      </button>
+    </div>
+    <form method="dialog">
+      <div class="dialog-body stack">
+        <div class="field">
+          <label class="label label-required" for="course-name">Kursbezeichnung</label>
+          <input id="course-name" type="text" class="input" placeholder="z.B. Intensivkurs April" autofocus>
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div class="field">
+            <label class="label" for="course-start">Startdatum</label>
+            <input id="course-start" type="date" class="input" value="2027-04-03">
+          </div>
+          <div class="field">
+            <label class="label" for="course-seats">Plätze</label>
+            <input id="course-seats" type="number" class="input tabular-nums" value="18">
+          </div>
+        </div>
+        <label class="check-label">
+          <input type="checkbox" role="switch" class="switch" checked>
+          <span>Sofort zur Online-Anmeldung freigeben</span>
+        </label>
+      </div>
+      <div class="dialog-footer">
+        <button type="button" class="btn btn-secondary" data-dialog-close>Abbrechen</button>
+        <button type="submit" class="btn btn-primary" onclick="schaltiToast('Kurs erfolgreich angelegt.', 'success')">Kurs speichern</button>
+      </div>
+    </form>
+  </dialog>
+{% endblock %}

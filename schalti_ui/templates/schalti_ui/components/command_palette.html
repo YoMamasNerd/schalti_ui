@@ -1,0 +1,13 @@
+{% load schalti_tags %}
+<dialog id="schalti-command-palette" class="dialog command-dialog" closedby="any" aria-label="Befehlspalette und App-Switcher"{% if SCHALTI_APPS_REGISTRY_URL %} data-registry="{{ SCHALTI_APPS_REGISTRY_URL }}"{% endif %}>
+  <div class="command-search">
+    {% icon "search" size=17 css_class="text-muted shrink-0" %}
+    <input type="search" placeholder="App wechseln, suchen oder Aktion ausführen…" aria-label="Suchen" autocomplete="off" autofocus>
+    <kbd>Esc</kbd>
+  </div>
+  <div id="schalti-command-list" class="command-list" role="list"></div>
+  <div class="command-footer">
+    <span class="inline-flex items-center gap-2"><kbd>↑</kbd><kbd>↓</kbd> Auswählen <kbd>↵</kbd> Öffnen</span>
+    <span>Schalti UI v2</span>
+  </div>
+</dialog>

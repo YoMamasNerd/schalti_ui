@@ -1,0 +1,21 @@
+{% load schalti_tags %}
+<dialog id="{{ dialog_id }}" class="dialog dialog-sm" closedby="any" aria-labelledby="{{ dialog_id }}-title">
+  <div class="dialog-header">
+    <div>
+      <h1 id="{{ dialog_id }}-title" class="dialog-title">{{ title }}</h1>
+      {% if description %}<p class="dialog-description">{{ description }}</p>{% endif %}
+    </div>
+    <button type="button" class="btn btn-ghost btn-icon btn-sm" data-dialog-close aria-label="Schließen">
+      {% icon "x" size=16 %}
+    </button>
+  </div>
+  <div class="dialog-body">
+    <p>{{ message }}</p>
+  </div>
+  <div class="dialog-footer">
+    <button type="button" class="btn btn-secondary" data-dialog-close autofocus>{{ cancel_label|default:"Abbrechen" }}</button>
+    <button type="{{ confirm_type|default:'submit' }}" class="btn btn-{{ confirm_variant|default:'danger' }}"{% if confirm_hx_post %} hx-post="{{ confirm_hx_post }}"{% endif %}{% if confirm_hx_delete %} hx-delete="{{ confirm_hx_delete }}"{% endif %}>
+      {{ confirm_label|default:"Bestätigen" }}
+    </button>
+  </div>
+</dialog>
