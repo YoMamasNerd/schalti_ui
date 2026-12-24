@@ -917,7 +917,7 @@
   dialog:modal {
     overscroll-behavior: contain;
   }
-  dialog::backdrop {
+  dialog.dialog::backdrop {
     overflow: hidden;
     overscroll-behavior: contain;
     background: oklch(0 0 0 / 0);
@@ -964,7 +964,7 @@
 
   @media (prefers-reduced-motion: reduce) {
     dialog.dialog,
-    dialog::backdrop {
+    dialog.dialog::backdrop {
       transition-duration: 0.08s;
     }
   }

@@ -1,5 +1,7 @@
 from pathlib import Path
 
+from schalti_ui import __version__
+
 ROOT = Path(__file__).resolve().parent.parent
 STATIC = ROOT / "schalti_ui" / "static" / "schalti_ui"
 
@@ -50,3 +52,21 @@ class TestAssets:
         sprite_text = (STATIC / "icons" / "lucide-sprite.svg").read_text(encoding="utf-8")
         for icon_id in ("receipt", "calendar-check", "calendar-days", "book-open", "history", "credit-card"):
             assert f'id="icon-{icon_id}"' in sprite_text, f"Icon fehlt im Sprite: {icon_id}"
+
+    def test_drawer_trigger_hidden_in_utilities_layer_and_dialog_backdrop_scoped(self):
+        css = (STATIC / "css" / "schalti.css").read_text(encoding="utf-8")
+        assert "@layer utilities {" in css
+        utilities_blocks = css.split("@layer utilities {")[1:]
+        assert any(
+            ".schalti-shell--sidebar .schalti-drawer-trigger" in block and "display: none;" in block
+            for block in utilities_blocks
+        ), "Desktop-Ausblendung von .schalti-drawer-trigger muss in @layer utilities liegen"
+        assert "\n  dialog::backdrop" not in css
+        assert "dialog.dialog::backdrop" in css
+
+    def test_base_template_cache_buster_matches_version(self):
+        base_html = (ROOT / "schalti_ui" / "templates" / "schalti_ui" / "base.html").read_text(
+            encoding="utf-8"
+        )
+        assert f"schalti.css' %}}?v={__version__}" in base_html
+        assert f"schalti.js' %}}?v={__version__}" in base_html

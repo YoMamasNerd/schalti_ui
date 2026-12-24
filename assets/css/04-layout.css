@@ -65,9 +65,6 @@
     .schalti-shell--sidebar .schalti-sidebar {
       display: flex;
     }
-    .schalti-shell--sidebar .schalti-drawer-trigger {
-      display: none;
-    }
   }
 
   .schalti-sidebar-header {
@@ -570,5 +567,14 @@
     flex-wrap: wrap;
     gap: 0.5rem;
     flex-shrink: 0;
+  }
+}
+
+/* Höher als @layer components (.btn { display: inline-flex }) und @layer compat */
+@layer utilities {
+  @media (min-width: 1024px) {
+    .schalti-shell--sidebar .schalti-drawer-trigger {
+      display: none;
+    }
   }
 }
