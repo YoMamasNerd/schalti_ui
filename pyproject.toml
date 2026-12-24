@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "schalti-ui"
-version = "2.0.0"
+version = "2.0.1"
 description = "Schalti UI v2 - Modernes, framework-agnostisches Design-System (Zero Shadow DOM, Native Web APIs, HTMX) für Fahrschule Schaltwerk"
 readme = "README.md"
 requires-python = ">=3.11"

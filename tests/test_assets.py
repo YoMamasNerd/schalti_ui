@@ -42,3 +42,11 @@ class TestAssets:
         assert sprite.stat().st_size < 50 * 1024
         text = sprite.read_text(encoding="utf-8")
         assert text.count('<symbol id="icon-') >= 100
+
+    def test_apps_json_icon_aliases_in_js_and_sprite(self):
+        js_text = (STATIC / "js" / "schalti.js").read_text(encoding="utf-8")
+        for legacy in ("calendar-week", "journal-bookmark", "clock-history"):
+            assert legacy in js_text, f"Alias fehlt in schalti.js: {legacy}"
+        sprite_text = (STATIC / "icons" / "lucide-sprite.svg").read_text(encoding="utf-8")
+        for icon_id in ("receipt", "calendar-check", "calendar-days", "book-open", "history", "credit-card"):
+            assert f'id="icon-{icon_id}"' in sprite_text, f"Icon fehlt im Sprite: {icon_id}"

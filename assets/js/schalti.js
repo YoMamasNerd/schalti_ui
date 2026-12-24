@@ -81,11 +81,13 @@
 
   // Safe DOM helpers & Toast (zero HTML parsing)
   const mk = (t, c, txt) => { const n = D.createElement(t); if (c) n.className = c; if (txt != null) n.textContent = String(txt); return n; };
+  const IA = { "calendar-week": "calendar-days", "journal-bookmark": "book-open", "clock-history": "history", calendar3: "calendar-days", speedometer2: "gauge", people: "users", gear: "settings", house: "home" };
   const ic = (name, sz = 16) => {
     const ns = "http://www.w3.org/2000/svg", svg = D.createElementNS(ns, "svg"), u = D.createElementNS(ns, "use");
+    const raw = String(name || "info").replace(/[^a-z0-9-]/g, ""), id = IA[raw] || raw;
     svg.setAttribute("class", "schalti-icon"); svg.setAttribute("aria-hidden", "true");
     svg.style.setProperty("--icon-size", `${sz}px`);
-    u.setAttribute("href", `${sp()}#icon-${String(name || "info").replace(/[^a-z0-9-]/g, "")}`);
+    u.setAttribute("href", `${sp()}#icon-${id}`);
     svg.append(u); return svg;
   };
   const IC = { success: "circle-check", danger: "octagon-alert", error: "octagon-alert", warning: "alert-triangle", info: "info", primary: "info" };
