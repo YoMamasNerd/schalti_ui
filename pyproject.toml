@@ -26,7 +26,7 @@ dependencies = [
 dev = [
     "pytest>=8.0",
     # Bewusst exakt gepinnt: deterministisches Linter-Verhalten in der CI.
-    "ruff==0.17.3",
+    "ruff==0.17.8",
 ]
 
 [tool.setuptools.packages.find]
